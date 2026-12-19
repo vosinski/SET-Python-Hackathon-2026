@@ -4,7 +4,7 @@
 
 ## Підготовка до хакатону
 
-1. Надішліть капітану свій GitHub username та прийміть запрошення до репозиторію.
+1. Надішліть свій GitHub username у чат команди та прийміть запрошення до репозиторію.
 2. [Відкрийте тестовий ноутбук у Google Colab](https://colab.research.google.com/github/vosinski/SET-Python-Hackathon-2026/blob/main/setup_checks/colab_check.ipynb).
 3. Запустіть усі клітинки: перевірте pandas, NumPy, Matplotlib, Folium та ipytest.
 4. Натисніть **File → Save a copy in GitHub**. Під час першого збереження підтвердьте доступ Colab до GitHub.
