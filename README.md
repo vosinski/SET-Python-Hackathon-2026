@@ -4,13 +4,26 @@
 
 ## Підготовка до хакатону
 
-1. Надішліть свій GitHub username у чат команди та прийміть запрошення до репозиторію.
+1. Надішліть у чат команди GitHub username акаунта, який будете використовувати в Colab, та прийміть запрошення до репозиторію під цим акаунтом.
 2. [Відкрийте тестовий ноутбук у Google Colab](https://colab.research.google.com/github/vosinski/SET-Python-Hackathon-2026/blob/main/setup_checks/colab_check.ipynb).
-3. Запустіть усі клітинки: перевірте pandas, NumPy, Matplotlib, Folium та ipytest.
-4. Натисніть **File → Save a copy in GitHub**. Під час першого збереження підтвердьте доступ Colab до GitHub.
-5. Оберіть цей репозиторій, гілку `main` та шлях `setup_checks/<github_username>.ipynb` (підставте свій username).
-6. Переконайтеся, що файл з'явився в GitHub, та відкрийте його знову через Colab: **File → Open notebook → GitHub**.
-7. Повідомте команду в Discord, що все працює, або опишіть проблему.
+3. Створіть власну копію: **File → Save a copy in Drive**.
+4. У новій копії натисніть **Runtime → Run all**. Перевірте, що бібліотеки імпортуються, тест проходить і карта відображається.
+5. Натисніть **File → Save a copy in GitHub**. Якщо Colab просить авторизацію GitHub, використайте акаунт, якому надано доступ до репозиторію.
+6. Заповніть поля:
+   - Repository: `vosinski/SET-Python-Hackathon-2026`
+   - Branch: `main`
+   - File path: `setup_checks/<github_username>.ipynb` (підставте свій GitHub username)
+   - Commit message: `Verify Colab setup`
+7. Переконайтеся, що файл з'явився в GitHub, та відкрийте його знову через Colab: **File → Open notebook → GitHub**.
+8. Повідомте команду в Discord, що все працює, або опишіть проблему.
+
+### Якщо репозиторій не з'являється в Colab
+
+- Перевірте, чи прийняли запрошення до спільного репозиторію.
+- Якщо маєте кілька GitHub-акаунтів, переконайтеся, що Colab авторизований саме під тим акаунтом, якому надано доступ.
+- Google-акаунт і GitHub-акаунт можуть мати різні електронні адреси.
+- Якщо бачите **Could not find any public repositories**, перевірте доступ та авторизацію, після чого знову відкрийте вікно збереження. Новий репозиторій створювати не потрібно.
+- Не вибирайте **Save a copy as a GitHub Gist** — це не збереження у спільний репозиторій.
 
 Тестовий шаблон не перезаписуємо.
 
