@@ -23,6 +23,10 @@ PARAMS = {
                                 "Nature Area", "Strip"],
     },
 
+    # ADA-сценарій (нова умова): брати лише станції з ada == 1. Колонка `ada` має бути в таблиці метро
+    # (див. merge_ada). Поріг пішої доступності той самий: radii_km.transit.
+    "ada": {"enabled": False, "column": "ada", "values": [1]},
+
     # Радіуси (км). Населення рахуємо за центроїдами ZIP: "linear" (вага 1 - d/R) або "hard" (усі в радіусі)
     "radii_km": {"transit": 0.5, "restaurants": 0.5, "population": 2.0},
     "population_method": "linear",
