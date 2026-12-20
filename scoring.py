@@ -126,3 +126,19 @@ def validate_weights(weights: dict, params: dict) -> dict:
     if not np.isclose(total, 1.0):
         raise ValueError(f"Сума ваг = {total:.4f}, має дорівнювати 1 (або normalize_weights=True)")
     return dict(weights)
+
+def minmax_norm(x, winsor_pct=(1, 99), log=False, invert=False, constant_value=0.5, missing_value=0.0):
+    """0..1: (log1p) -> обрізання викидів -> min-max -> (інверсія). Постійне -> constant_value; NaN -> missing_value."""
+    x = np.asarray(x, float)
+    out = np.full(x.shape, missing_value, dtype=float)
+    ok = np.isfinite(x)
+    if not ok.any():
+        return out
+    v = np.log1p(np.clip(x[ok], 0, None)) if log else x[ok]
+    lo, hi = np.percentile(v, winsor_pct)
+    if hi == lo:
+        out[ok] = constant_value
+        return out
+    n = (np.clip(v, lo, hi) - lo) / (hi - lo)
+    out[ok] = 1 - n if invert else n
+    return out
