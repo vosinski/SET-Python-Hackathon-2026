@@ -166,3 +166,19 @@ def score_parks(features: pd.DataFrame, params: dict) -> pd.DataFrame:
     out = out.join(norm.add_prefix("norm_")).sort_values("score", ascending=False, kind="stable").reset_index(drop=True)
     out.insert(0, "rank", np.arange(1, len(out) + 1))
     return out
+
+# ======================= ВІДБІР, БАЛАНС, ЧУТЛИВІСТЬ ==========================
+def select_top(scored: pd.DataFrame, params: dict) -> pd.DataFrame:
+    """Жадібний відбір k точок: мін. відстань між ними і ліміт на район."""
+    s = params["selection"]
+    D = haversine_matrix(scored["lat"], scored["lon"], scored["lat"], scored["lon"], params["earth_radius_km"])
+    boroughs, chosen = scored["borough"].to_numpy(), []
+    for i in range(len(scored)):
+        if len(chosen) == s["k"]:
+            break
+        if chosen and D[i, chosen].min() < s["min_separation_km"]:
+            continue
+        if (boroughs[chosen] == boroughs[i]).sum() >= s["max_per_borough"]:
+            continue
+        chosen.append(i)
+    return scored.iloc[chosen].reset_index(drop=True)
