@@ -147,3 +147,10 @@ def eligible_mask(features: pd.DataFrame, params: dict) -> np.ndarray:
     f = params["filters"]
     return ((features["acres"] >= f["min_acres"]) &
             ~features["type"].isin(f["excluded_park_types"])).to_numpy()
+    
+def normalized_matrix(features: pd.DataFrame, params: dict) -> pd.DataFrame:
+    n = params["normalization"]
+    return pd.DataFrame({
+        name: minmax_norm(features[c["feature"]].to_numpy(), n["winsor_pct"], c["log"],
+                          c["direction"] == "lower", n["constant_value"], n["missing_value"])
+        for name, c in params["criteria"].items()}, index=features.index)
