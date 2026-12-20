@@ -51,3 +51,9 @@ PARAMS = {
     "balance": {"coverage_radius_km": 1.0},
     "sensitivity": {"n_draws": 2000, "top_k": 5, "dirichlet_concentration": 30.0},
 }
+
+def make_params(**overrides) -> dict:
+    """Копія PARAMS із перевизначеними ключами верхнього рівня (оригінал не змінюється)."""
+    p = copy.deepcopy(PARAMS)
+    p.update(copy.deepcopy(overrides))
+    return p
