@@ -142,3 +142,8 @@ def minmax_norm(x, winsor_pct=(1, 99), log=False, invert=False, constant_value=0
     n = (np.clip(v, lo, hi) - lo) / (hi - lo)
     out[ok] = 1 - n if invert else n
     return out
+
+def eligible_mask(features: pd.DataFrame, params: dict) -> np.ndarray:
+    f = params["filters"]
+    return ((features["acres"] >= f["min_acres"]) &
+            ~features["type"].isin(f["excluded_park_types"])).to_numpy()
