@@ -105,6 +105,24 @@ def population_nearby(lat, lon, pop, radius_km, method="linear", R=6371.0088):
     return w @ pop["population"].to_numpy(float)
 
 # ============================== СКОРИНГ ======================================
+def merge_ada(subway: pd.DataFrame, ada_table: pd.DataFrame, key: str = "gtfs_stop_id",
+              ada_col: str = "ada") -> pd.DataFrame:
+    """Додає колонку `ada` до таблиці метро за ключем (за замовчуванням gtfs_stop_id). Невідомі станції: NaN."""
+    ref = ada_table[[key, ada_col]].drop_duplicates(key)
+    return subway.drop(columns=[ada_col], errors="ignore").merge(ref, on=key, how="left")
+
+
+def subway_for_scoring(subway: pd.DataFrame, params: dict) -> pd.DataFrame:
+    """Таблиця метро для розрахунків. Якщо ADA-сценарій увімкнено, лишаються тільки станції з ada у values."""
+    cfg = params["ada"]
+    if not cfg["enabled"]:
+        return subway
+    if cfg["column"] not in subway.columns:
+        raise ValueError(f"ADA-сценарій увімкнено, але в таблиці метро немає колонки '{cfg['column']}'")
+    out = subway[subway[cfg["column"]].isin(cfg["values"])]
+    if out.empty:
+        raise ValueError("Після ADA-фільтра не лишилось жодної станції")
+    return out.reset_index(drop=True)
 
 def compute_features(data: dict, params: dict) -> pd.DataFrame:
     """Таблиця парків із показниками: відстань до метро, станції/маршрути ≤R, ресторани ≤R, населення поруч."""
