@@ -57,3 +57,45 @@ def make_params(**overrides) -> dict:
     p = copy.deepcopy(PARAMS)
     p.update(copy.deepcopy(overrides))
     return p
+
+# ============================== ГЕОГРАФІЯ ====================================
+# просторові розрахунки: як далеко парк від метро, скільки поруч ресторанів і скільки людей живе навколо.
+# Усе векторизовано (NumPy та BallTree), без циклів по рядках парків.
+
+def _xy(lat, lon):
+    return np.radians(np.c_[np.asarray(lat, float), np.asarray(lon, float)])
+
+
+def haversine_matrix(lat1, lon1, lat2, lon2, R=6371.0088):
+    """Матриця відстаней (км) len(1) x len(2); NumPy-broadcasting."""
+    la1, lo1 = np.radians(np.asarray(lat1, float))[:, None], np.radians(np.asarray(lon1, float))[:, None]
+    la2, lo2 = np.radians(np.asarray(lat2, float))[None, :], np.radians(np.asarray(lon2, float))[None, :]
+    a = np.sin((la2 - la1) / 2) ** 2 + np.cos(la1) * np.cos(la2) * np.sin((lo2 - lo1) / 2) ** 2
+    return 2 * R * np.arcsin(np.sqrt(np.clip(a, 0, 1)))
+
+
+def nearest_distance_km(lat, lon, ref_lat, ref_lon, R=6371.0088):
+    d, _ = BallTree(_xy(ref_lat, ref_lon), metric="haversine").query(_xy(lat, lon), k=1)
+    return d[:, 0] * R
+
+
+def count_within(lat, lon, ref_lat, ref_lon, radius_km, R=6371.0088):
+    return BallTree(_xy(ref_lat, ref_lon), metric="haversine").query_radius(
+        _xy(lat, lon), r=radius_km / R, count_only=True)
+
+
+def distinct_routes_within(lat, lon, stations, radius_km, R=6371.0088):
+    """Кількість РІЗНИХ маршрутів метро в радіусі (цикл по ~25 маршрутах, не по рядках)."""
+    ex = stations.assign(route=stations["daytime_routes"].fillna("").str.split()).explode("route")
+    ex = ex[ex["route"].notna() & (ex["route"] != "")]
+    total = np.zeros(len(np.atleast_1d(lat)), dtype=int)
+    for _, g in ex.groupby("route"):
+        total += (count_within(lat, lon, g["lat"], g["lon"], radius_km, R) > 0).astype(int)
+    return total
+
+
+def population_nearby(lat, lon, pop, radius_km, method="linear", R=6371.0088):
+    """Населення поруч за центроїдами ZIP: 'hard' - у радіусі; 'linear' - з вагою 1 - d/R."""
+    d = haversine_matrix(lat, lon, pop["lat"], pop["lon"], R)
+    w = (d <= radius_km).astype(float) if method == "hard" else np.clip(1 - d / radius_km, 0, None)
+    return w @ pop["population"].to_numpy(float)
