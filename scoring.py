@@ -182,3 +182,12 @@ def select_top(scored: pd.DataFrame, params: dict) -> pd.DataFrame:
             continue
         chosen.append(i)
     return scored.iloc[chosen].reset_index(drop=True)
+
+def borough_coverage(points: pd.DataFrame, pop: pd.DataFrame, radius_km: float, R=6371.0088) -> pd.DataFrame:
+    """Частка населення району (за ZIP-центроїдами) в межах radius_km від хоча б однієї обраної точки."""
+    d = haversine_matrix(pop["lat"], pop["lon"], points["lat"], points["lon"], R)
+    g = (pop.assign(covered_pop=pop["population"] * (d <= radius_km).any(axis=1))
+            .groupby("borough")[["covered_pop", "population"]].sum())
+    g["coverage_share"] = g["covered_pop"] / g["population"]
+    return g.reset_index()
+
