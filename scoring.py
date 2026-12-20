@@ -99,3 +99,19 @@ def population_nearby(lat, lon, pop, radius_km, method="linear", R=6371.0088):
     d = haversine_matrix(lat, lon, pop["lat"], pop["lon"], R)
     w = (d <= radius_km).astype(float) if method == "hard" else np.clip(1 - d / radius_km, 0, None)
     return w @ pop["population"].to_numpy(float)
+
+# ============================== СКОРИНГ ======================================
+
+def compute_features(data: dict, params: dict) -> pd.DataFrame:
+    """Таблиця парків із показниками: відстань до метро, станції/маршрути ≤R, ресторани ≤R, населення поруч."""
+    R, rad = params["earth_radius_km"], params["radii_km"]
+    parks, sub, rest, pop = data["parks"], data["subway"], data["restaurants"], data["population"]
+    lat, lon = parks["lat"].to_numpy(), parks["lon"].to_numpy()
+    f = parks[["park_id", "name", "borough", "type", "acres", "lat", "lon"]].copy()
+    f["nearest_subway_km"] = nearest_distance_km(lat, lon, sub["lat"], sub["lon"], R)
+    f["n_stations"] = count_within(lat, lon, sub["lat"], sub["lon"], rad["transit"], R)
+    f["n_routes"] = distinct_routes_within(lat, lon, sub, rad["transit"], R)
+    f["n_restaurants"] = count_within(lat, lon, rest["lat"], rest["lon"], rad["restaurants"], R)
+    f["population_nearby"] = population_nearby(lat, lon, pop, rad["population"], params["population_method"], R)
+    return f.reset_index(drop=True)
+
