@@ -191,3 +191,19 @@ def borough_coverage(points: pd.DataFrame, pop: pd.DataFrame, radius_km: float, 
     g["coverage_share"] = g["covered_pop"] / g["population"]
     return g.reset_index()
 
+def sensitivity_random(features: pd.DataFrame, params: dict) -> pd.DataFrame:
+    """Dirichlet-набори ваг навколо базових: частка сценаріїв, де парк у топ-k."""
+    sp = params["sensitivity"]
+    f = features[eligible_mask(features, params)].reset_index(drop=True)
+    names = list(params["criteria"])
+    X = normalized_matrix(f, params)[names].to_numpy()
+    base = np.array([validate_weights(params["weights"], params)[c] for c in names])
+    W = np.random.default_rng(params["seed"]).dirichlet(base * sp["dirichlet_concentration"] + 1e-9,
+                                                         size=sp["n_draws"])
+    S = X @ W.T
+    top = np.argpartition(-S, sp["top_k"] - 1, axis=0)[:sp["top_k"]]
+    hits = np.zeros(len(f))
+    np.add.at(hits, top.ravel(), 1)
+    out = f[["park_id", "name", "borough"]].copy()
+    out["top_k_share"] = hits / S.shape[1]
+    return out.sort_values("top_k_share", ascending=False).reset_index(drop=True)
