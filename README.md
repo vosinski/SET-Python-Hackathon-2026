@@ -179,7 +179,7 @@ Columbus Park і Great Kills Veterans Playground входять у топ в у�
 | Роль | Ноутбук |
 |---|---|
 | Очищення даних | `01_cleaning.ipynb` |
-| Модель оцінювання | `02_scoring.ipynb` |
+| Модель оцінювання | `scoring.py`, `vkorotynskyy.ipynb` |
 | EDA та графіки | `03_eda.ipynb` |
 | Мапа та демо | `04_map.ipynb` |
 
