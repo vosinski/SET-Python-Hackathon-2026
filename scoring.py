@@ -154,3 +154,15 @@ def normalized_matrix(features: pd.DataFrame, params: dict) -> pd.DataFrame:
         name: minmax_norm(features[c["feature"]].to_numpy(), n["winsor_pct"], c["log"],
                           c["direction"] == "lower", n["constant_value"], n["missing_value"])
         for name, c in params["criteria"].items()}, index=features.index)
+
+def score_parks(features: pd.DataFrame, params: dict) -> pd.DataFrame:
+    """Фільтри -> нормалізація -> score = Σ(norm × вага). Повертає scored_parks (за спаданням score)."""
+    w = validate_weights(params["weights"], params)
+    f = features[eligible_mask(features, params)].reset_index(drop=True)
+    norm = normalized_matrix(f, params)
+    names = list(params["criteria"])
+    out = f.copy()
+    out["score"] = norm[names].to_numpy() @ np.array([w.get(c, 0.0) for c in names])
+    out = out.join(norm.add_prefix("norm_")).sort_values("score", ascending=False, kind="stable").reset_index(drop=True)
+    out.insert(0, "rank", np.arange(1, len(out) + 1))
+    return out
