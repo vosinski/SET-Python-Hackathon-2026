@@ -229,3 +229,14 @@ def sensitivity_random(features: pd.DataFrame, params: dict) -> pd.DataFrame:
     out = f[["park_id", "name", "borough"]].copy()
     out["top_k_share"] = hits / S.shape[1]
     return out.sort_values("top_k_share", ascending=False).reset_index(drop=True)
+
+def run_scenario(data: dict, params: dict) -> dict:
+    """Єдина точка входу для Scoring, EDA та Map: один розрахунок, один рейтинг, один відбір.
+    Повертає features, scored_parks, selected, coverage (покриття за районами)."""
+    features = compute_features(data, params)
+    scored = score_parks(features, params)
+    selected = select_top(scored, params)
+    coverage = borough_coverage(selected, data["population"], params["balance"]["coverage_radius_km"],
+                                params["earth_radius_km"])
+    return {"features": features, "scored_parks": scored, "selected": selected, "coverage": coverage}
+
