@@ -115,3 +115,14 @@ def compute_features(data: dict, params: dict) -> pd.DataFrame:
     f["population_nearby"] = population_nearby(lat, lon, pop, rad["population"], params["population_method"], R)
     return f.reset_index(drop=True)
 
+def validate_weights(weights: dict, params: dict) -> dict:
+    if any(v < 0 for v in weights.values()):
+        raise ValueError("Ваги не можуть бути від'ємними")
+    total = sum(weights.values())
+    if total <= 0:
+        raise ValueError("Сума ваг має бути > 0")
+    if params.get("normalize_weights"):
+        return {k: v / total for k, v in weights.items()}
+    if not np.isclose(total, 1.0):
+        raise ValueError(f"Сума ваг = {total:.4f}, має дорівнювати 1 (або normalize_weights=True)")
+    return dict(weights)
